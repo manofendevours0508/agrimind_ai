@@ -1,4 +1,5 @@
 from agrimind.services.ai_provider import AIProvider
+from agrimind.services.intent_classifier import IntentClassifier
 
 
 AGRICULTURAL_SYSTEM_PROMPT = """
@@ -25,14 +26,18 @@ class AssistantService:
 
     def __init__(self, provider: AIProvider):
         self.provider = provider
+        self.intent_classifier = IntentClassifier()
 
     def ask(self, prompt: str) -> str:
-        """Send an agricultural question with system instructions."""
+        """Classify a farmer's request before sending it to the AI."""
         if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError("Prompt must be a non-empty string.")
 
+        intent = self.intent_classifier.classify(prompt)
+
         full_prompt = (
             f"{AGRICULTURAL_SYSTEM_PROMPT}\n\n"
+            f"Detected intent: {intent}\n"
             f"Farmer's question: {prompt.strip()}"
         )
 

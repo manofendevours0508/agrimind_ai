@@ -277,3 +277,19 @@ def test_classifier_rejects_empty_message():
 def test_classifier_rejects_non_string_message():
     with pytest.raises(ValueError):
         IntentClassifier().classify(None)
+
+
+def test_assistant_includes_detected_intent_in_provider_prompt():
+    class FakeProvider:
+        def generate_response(self, prompt):
+            self.received_prompt = prompt
+            return "Test response"
+
+    provider = FakeProvider()
+    assistant = AssistantService(provider)
+
+    response = assistant.ask("Analyse my maize dataset")
+
+    assert response == "Test response"
+    assert "Detected intent: data_analysis" in provider.received_prompt
+    assert "Analyse my maize dataset" in provider.received_prompt

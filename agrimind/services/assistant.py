@@ -21,6 +21,26 @@ Keep your answers clear, helpful, and organized.
 """
 
 
+INTENT_INSTRUCTIONS = {
+    "general_question": """
+Answer the farmer's agricultural question clearly.
+Ask follow-up questions when important information is missing.
+""",
+    "data_analysis": """
+The farmer wants data analysis.
+If no dataset has been provided, ask the farmer to upload it.
+Do not claim to have analysed data you have not received.
+Never invent calculations, statistics, or dataset findings.
+""",
+    "research": """
+The farmer wants research assistance.
+Explain relevant agricultural research concepts clearly.
+Do not invent research papers, authors, findings, or citations.
+If verified sources are unavailable, say so honestly.
+""",
+}
+
+
 class AssistantService:
     """Coordinates agricultural questions with an AI provider."""
 
@@ -29,15 +49,17 @@ class AssistantService:
         self.intent_classifier = IntentClassifier()
 
     def ask(self, prompt: str) -> str:
-        """Classify a farmer's request before sending it to the AI."""
+        """Classify a farmer's request and apply task-specific guidance."""
         if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError("Prompt must be a non-empty string.")
 
         intent = self.intent_classifier.classify(prompt)
+        intent_instruction = INTENT_INSTRUCTIONS[intent]
 
         full_prompt = (
             f"{AGRICULTURAL_SYSTEM_PROMPT}\n\n"
             f"Detected intent: {intent}\n"
+            f"Task-specific instructions: {intent_instruction}\n"
             f"Farmer's question: {prompt.strip()}"
         )
 

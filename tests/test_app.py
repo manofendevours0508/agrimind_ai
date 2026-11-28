@@ -293,3 +293,36 @@ def test_assistant_includes_detected_intent_in_provider_prompt():
     assert response == "Test response"
     assert "Detected intent: data_analysis" in provider.received_prompt
     assert "Analyse my maize dataset" in provider.received_prompt
+
+
+@pytest.mark.parametrize(
+    ("question", "expected_instruction"),
+    [
+        (
+            "Analyse my maize dataset",
+            "If no dataset has been provided, ask the farmer to upload it.",
+        ),
+        (
+            "Find research about soil fertility",
+            "Do not invent research papers, authors, findings, or citations.",
+        ),
+        (
+            "How often should I water maize?",
+            "Answer the farmer's agricultural question clearly.",
+        ),
+    ],
+)
+def test_assistant_applies_intent_specific_instructions(
+    question, expected_instruction
+):
+    class FakeProvider:
+        def generate_response(self, prompt):
+            self.received_prompt = prompt
+            return "Test response"
+
+    provider = FakeProvider()
+    assistant = AssistantService(provider)
+
+    assistant.ask(question)
+
+    assert expected_instruction in provider.received_prompt
